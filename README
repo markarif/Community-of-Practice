@@ -1,0 +1,196 @@
+# Community of Practice — AI Innovations Platform
+
+A web platform connecting African AI innovators, stakeholders, and administrators.
+Built with PHP, MySQL, and Tailwind CSS and hosted on InfinityFree.
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Database Schema](#database-schema)
+- [User Roles](#user-roles)
+- [Pages & Routes](#pages--routes)
+- [Installation & Setup](#installation--setup)
+- [URL Rewriting](#url-rewriting)
+- [Sectors & Countries](#sectors--countries)
+- [Admin Dashboard](#admin-dashboard)
+- [Security](#security)
+- [Known Issues & Notes](#known-issues--notes)
+- [Credits](#credits)
+
+---
+
+## Overview
+
+The **Community of Practice (CoP)** platform is a continental hub for AI innovators across
+Africa. It enables innovators to register and showcase their innovations, allows stakeholders
+to discover and connect with projects, and provides administrators with full management and
+analytics capabilities.
+
+The platform is funded by **IDRC** and **FCDO UK**, and is managed under the
+[ACAII programme](https://acts-net.org/programme/acaii/).
+
+---
+
+## Features
+
+### Public
+- Browse and filter innovations by sector, development stage, and country
+- View detailed innovation profiles
+- Browse the innovator community directory
+- Contact form
+
+### Innovators
+- Register and manage a personal account
+- Submit and manage innovation profiles
+- View, edit, and delete own innovations from a personal dashboard
+
+### Stakeholders
+- Browse all innovations and innovators on the platform
+
+### Admins
+- Full analytics dashboard (daily / monthly / yearly charts)
+- View, search, and delete all innovations
+- View, add, and delete users
+- Platform-wide statistics (innovations, users, countries, innovators)
+
+---
+
+## Tech Stack
+
+| Layer        | Technology                              |
+|--------------|-----------------------------------------|
+| Backend      | PHP 7+                                  |
+| Database     | MySQL (PDO)                             |
+| Frontend     | Tailwind CSS (CDN), Vanilla JavaScript  |
+| Charts       | Chart.js v4.4.0                         |
+| Fonts        | Plus Jakarta Sans (Google Fonts)        |
+| Hosting      | InfinityFree (Apache)                   |
+| URL Rewriting| Apache mod_rewrite (.htaccess)          |
+
+---
+
+## Project Structure
+/
+├── _head.php # Shared HTML <head> (fonts, Tailwind, config)
+├── _header.php # Shared site header (logo, nav, session-aware)
+├── _footer.php # Shared site footer (links, funders)
+├── db.php # Database connection (PDO - InfinityFree)
+├── .htaccess # URL rewriting (hides .php extension)
+│
+├── index.php # Home / landing page
+├── login.php # User login
+├── logout.php # Session destroy + redirect
+├── register_user.php # New user registration
+│
+├── user_dashboard.php # Innovator personal dashboard
+├── register_innovation.php # Submit a new innovation
+├── edit_innovation.php # Edit an existing innovation
+├── innovation_details.php # Full innovation detail view (logged-in)
+│
+├── dashboards.php # Public innovation discovery dashboard
+├── details.php # Public innovation detail view
+├── community.php # Public innovator directory
+├── contact.php # Contact page
+│
+├── admin_dashboard.php # Admin panel (overview, analytics, users, innovations)
+├── search.php # JSON API endpoint for filtering innovations
+│
+└── pictures/ # Logo and image assets
+├── AI4D.png
+├── Logo.png
+├── idrc.jpg
+└── fcdouk.jpg
+
+---
+## Database Schema
+### `users`
+| Column       | Type         | Description                        |
+|--------------|--------------|------------------------------------|
+| user_id      | INT (PK)     | Auto-increment primary key         |
+| first_name   | VARCHAR      | User first name                    |
+| last_name    | VARCHAR      | User last name                     |
+| email        | VARCHAR      | Unique email address               |
+| password     | VARCHAR      | Bcrypt hashed password             |
+| role         | VARCHAR      | Innovator / Stakeholder / Admin    |
+| region       | VARCHAR      | African region                     |
+| country      | VARCHAR      | Country name                       |
+| created_at   | DATETIME     | Registration timestamp             |
+### `applicant`
+| Column           | Type     | Description                      |
+|------------------|----------|----------------------------------|
+| applicant_id     | INT (PK) | Auto-increment primary key       |
+| first_name       | VARCHAR  | Innovator first name             |
+| last_name        | VARCHAR  | Innovator last name              |
+| email            | VARCHAR  | Contact email (links to users)   |
+| institution_name | VARCHAR  | Organisation / institution       |
+| region           | VARCHAR  | African region                   |
+| country          | VARCHAR  | Country name                     |
+### `innovation`
+| Column            | Type     | Description                          |
+|-------------------|----------|--------------------------------------|
+| innovation_id     | INT (PK) | Auto-increment primary key           |
+| innovation_title  | VARCHAR  | Title of the innovation              |
+| sector            | ENUM     | Standardised sector (see below)      |
+| development_stage | ENUM     | Idea / Prototype / Pilot / Scale / Established |
+| description       | TEXT     | Full description                     |
+| problem_statement | TEXT     | Problem being solved                 |
+| executive_summary | TEXT     | Brief summary                        |
+| objectives        | TEXT     | Project objectives                   |
+| background        | TEXT     | Background context                   |
+| links_available   | VARCHAR  | External URL / resource link         |
+| applicant_id      | INT (FK) | References applicant.applicant_id    |
+| created_at        | DATETIME | Submission timestamp                 |
+---
+## User Roles
+| Role        | Access                                                        |
+|-------------|---------------------------------------------------------------|
+| Innovator   | Personal dashboard, submit/edit/delete own innovations        |
+| Stakeholder | Browse innovations and community (read-only)                  |
+| Admin       | Full platform access — analytics, user management, deletions  |
+Session variables set on login:
+- `$_SESSION['user_id']`
+- `$_SESSION['first_name']`
+- `$_SESSION['last_name']`
+- `$_SESSION['email']`
+- `$_SESSION['role']`
+---
+## Pages & Routes
+URL rewriting removes `.php` extensions. All routes below work without the extension.
+| URL                     | File                      | Access        |
+|-------------------------|---------------------------|---------------|
+| `/`                     | index.php                 | Public        |
+| `/login`                | login.php                 | Public        |
+| `/logout`               | logout.php                | Authenticated |
+| `/register_user`        | register_user.php         | Public        |
+| `/user_dashboard`       | user_dashboard.php        | Innovator     |
+| `/register_innovation`  | register_innovation.php   | Innovator     |
+| `/edit_innovation`      | edit_innovation.php       | Innovator     |
+| `/innovation_details`   | innovation_details.php    | Authenticated |
+| `/dashboards`           | dashboards.php            | Public        |
+| `/details`              | details.php               | Public        |
+| `/community`            | community.php             | Public        |
+| `/contact`              | contact.php               | Public        |
+| `/admin_dashboard`      | admin_dashboard.php       | Admin         |
+| `/search`               | search.php                | Public (JSON) |
+---
+## Installation & Setup
+### Requirements
+- PHP 7.4+
+- MySQL 5.7+ / MariaDB
+- Apache with mod_rewrite enabled
+- A web host that supports PHP + MySQL (e.g. InfinityFree, XAMPP locally)
+### Steps
+1. **Clone or upload** all files to your web server's public directory.
+2. **Create the database** and import your SQL schema.
+3. **Configure the database connection** in `db.php`:
+```php
+$host    = 'your_db_host';
+$db      = 'your_db_name';
+$user    = 'your_db_user';
+$pass    = 'your_db_password';
+$charset = 'utf8';
